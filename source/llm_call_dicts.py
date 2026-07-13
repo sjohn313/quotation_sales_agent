@@ -1,6 +1,3 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
-
 with open("txt_files/quote.txt", "r", encoding="utf-8") as f:
     quote_rubric = f.read()
 
@@ -9,23 +6,6 @@ with open("txt_files/quote.txt", "r", encoding="utf-8") as f:
 
 with open("txt_files/quote.txt", "r", encoding="utf-8") as f:
     quote_rubric = f.read()
-
-router = APIRouter()
-
-class CustomerInfo(BaseModel):
-    name: str
-    project_type: str
-    approximate_budget: str
-    contract_length: str
-    contract_vehicle: str
-    propolsion_type: str
-    test_scope: str
-    dur_schedule: str
-    location: str
-
-@router.post("/customer_info")
-async def send_customer_info(customer_info: CustomerInfo):
-    print("not sure what do return from this function yet")
 
 messages_price = [
          {

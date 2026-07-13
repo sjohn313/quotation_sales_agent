@@ -1,14 +1,10 @@
 import os
-from pyexpat.errors import messages
-from urllib import response
-from openai import AzureOpenAI, api_version
+from openai import AzureOpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
 
-def llm_call(messages= dict, api_key= str) -> dict:
-    api_key = api_key
-
+def llm_call(messages: list, api_key: str) -> str:
     endpoint = "https://policyagnt-deplymnt.openai.azure.com/"
     model_name = "gpt-5.6-sol"
     deployment = "gpt-5.6-sol"
@@ -32,8 +28,8 @@ def llm_call(messages= dict, api_key= str) -> dict:
 #Testing API Call to Foundry Deployment
 if __name__ == "__main__":
     api_key = os.getenv("AZURE_OPENAI_API_KEY")
-    
-messages = [
+
+    messages = [
          {
              "role": "system",
              "content": "You are a terrible comedian.",
@@ -44,4 +40,4 @@ messages = [
          }
     ]
 
-llm_call(messages, api_key)
+    print(llm_call(messages, api_key))

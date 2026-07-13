@@ -1,0 +1,4 @@
+@app.post("/api/quote")
+async def receive_customer_info(customer_info: CustomerInfo):
+    print(customer_info.model_dump())
+    return customer_info

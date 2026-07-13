@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Change this to point the form at a different backend endpoint -->
+<meta name="quote-endpoint" content="/api/quote" />
+<title>Quote Request — Dumarey USA Sales</title>
+<style>
+  :root {
+    --green:        #2FE664;
+    --green-600:    #22C452;
+    --navy:         #0A3355;
+    --navy-800:     #082943;
+    --surface:      #FFFFFF;
+    --muted:        #F4F7FA;
+    --border:       #D9E2EC;
+    --text-2:       #5A6B7B;
+    --error:        #D64545;
+    --success:      #2FE664;
+    --radius:       10px;
+    --radius-sm:    8px;
+    --shadow:       0 1px 2px rgba(10, 51, 85, 0.06), 0 4px 16px rgba(10, 51, 85, 0.08);
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font);
+    background: var(--muted);
+    color: var(--navy);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Brand-color rails on the page edges */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    z-index: 10;
+    background: linear-gradient(180deg, var(--green) 0%, var(--navy) 70%);
+    pointer-events: none;
+  }
+  body::before { left: 0; }
+  body::after  { right: 0; }
+
+  /* ============ Header ============ */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header .inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-slot {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  /* Official Dumarey wordmark, embedded as a data URI (600x60 source). */
+  .logo-slot img { height: 26px; width: auto; display: block; }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+  }
+  .breadcrumb .tag {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .header-accent { height: 3px; background: var(--green); }
+
+  /* ============ Layout ============ */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+  }
+
+  .page-title {
+    border-left: 4px solid var(--green);
+    padding-left: 18px;
+  }
+  .page-title h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .page-title p {
+    margin-top: 4px;
+    color: var(--text-2);
+    font-size: 14px;
+    max-width: 640px;
+  }
+
+  .card {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-body { padding: 28px; }
+
+  /* ============ Form grid ============ */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+  }
+  .field { display: flex; flex-direction: column; }
+  .field.span-2 { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .optional-note {
+    font-weight: 400;
+    color: var(--text-2);
+    font-size: 12.5px;
+  }
+
+  input[type="text"],
+  textarea {
+    font: inherit;
+    color: var(--navy);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    width: 100%;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    appearance: none;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+
+  input::placeholder, textarea::placeholder { color: var(--text-2); opacity: 0.8; }
+
+  input:hover, textarea:hover { border-color: #B8C7D6; }
+
+  input:focus-visible, textarea:focus-visible,
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  input:focus, textarea:focus { background: var(--surface); }
+
+  .field.has-error input,
+  .field.has-error textarea {
+    border-color: var(--error);
+    background: #FDF3F3;
+  }
+
+  .error-msg {
+    display: none;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--error);
+  }
+  .field.has-error .error-msg { display: block; }
+
+  /* ============ Actions ============ */
+  .actions {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 28px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary { background: var(--green); color: var(--navy); }
+  .btn-primary:hover:not(:disabled) { background: var(--green-600); }
+  .btn-primary:disabled {
+    background: var(--border);
+    color: var(--text-2);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+  .btn-secondary:hover { background: var(--navy-800); }
+
+  .form-hint { font-size: 13px; color: var(--text-2); }
+
+  /* Spinner */
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(10, 51, 85, 0.25);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 1.6s; }
+    * { transition-duration: 0.01ms !important; }
+  }
+
+  /* ============ Banners ============ */
+  .banner {
+    display: none;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .banner.show { display: block; }
+  .banner-error {
+    background: #FBEAEA;
+    border: 1px solid var(--error);
+    color: #9E2F2F;
+  }
+
+  /* ============ Success panel ============ */
+  .success-panel { display: none; }
+  .success-panel.show { display: block; }
+
+  .success-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .success-check {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .success-head h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .success-head p { color: var(--text-2); font-size: 14px; }
+
+  .summary {
+    margin-top: 22px;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 22px;
+  }
+  .summary-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row dt { color: var(--text-2); font-weight: 600; }
+  .summary-row dd { color: var(--navy); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .summary-row dd.empty { color: var(--text-2); font-style: italic; }
+
+  .success-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ============ Footer ============ */
+  .site-footer {
+    background: var(--navy);
+    color: #FFFFFF;
+    margin-top: auto;
+  }
+  .site-footer .inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .site-footer .tagline { font-weight: 600; letter-spacing: 0.02em; }
+  .site-footer .tagline span { color: var(--green); }
+  .site-footer .meta { color: #A9BCCD; }
+
+  /* Visually hidden (screen-reader only) */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 860px) {
+    body::before, body::after { width: 4px; }
+    .logo-slot img { height: 22px; }
+    .grid { grid-template-columns: 1fr; }
+    .card-body { padding: 22px 18px; }
+    main { padding: 24px 16px 48px; }
+    .summary-row { grid-template-columns: 1fr; gap: 2px; }
+    .breadcrumb { display: none; }
+    .header-usa-mobile { display: inline-flex; }
+  }
+  .header-usa-mobile { display: none; margin-left: auto; }
+  @media (max-width: 860px) {
+    .header-usa-mobile {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <div class="logo-slot">
+      <img alt="Dumarey"
+           src="data:image/png;base64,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" />
+    </div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span class="tag">USA Sales</span>
+      <span aria-hidden="true">/</span>
+      <span>Quote Intake</span>
+    </nav>
+    <span class="header-usa-mobile">USA Sales</span>
+  </div>
+</header>
+<div class="header-accent" aria-hidden="true"></div>
+
+<main>
+  <div class="page-title">
+    <h1>Service Quote Request</h1>
+    <p>Capture the prospect's requirements below. All fields are required unless
+       marked optional. The request is routed to the quoting team on submit.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <div class="banner banner-error" id="submitError" role="alert"></div>
+
+      <!-- ============ Intake form ============ -->
+      <form id="quoteForm" novalidate>
+        <div class="grid">
+
+          <div class="field" data-key="name">
+            <label for="f-name">Requestor / Company Name</label>
+            <input type="text" id="f-name" name="name" autocomplete="organization"
+                   placeholder="e.g. Acme Powertrain LLC"
+                   required aria-required="true" aria-describedby="err-name" />
+            <p class="error-msg" id="err-name">Requestor / company name is required.</p>
+          </div>
+
+          <div class="field" data-key="project_type">
+            <label for="f-project-type">Project Type</label>
+            <input type="text" id="f-project-type" name="project_type"
+                   placeholder="e.g. Development, Validation, Endurance"
+                   required aria-required="true" aria-describedby="err-project-type" />
+            <p class="error-msg" id="err-project-type">Project type is required.</p>
+          </div>
+
+          <div class="field" data-key="approximate_budget">
+            <label for="f-budget">Approximate Budget
+              <span class="optional-note">(optional, USD)</span></label>
+            <input type="text" id="f-budget" name="approximate_budget"
+                   inputmode="numeric" placeholder="$250,000"
+                   aria-describedby="err-budget" />
+            <p class="error-msg" id="err-budget">Enter a valid USD amount (numbers only).</p>
+          </div>
+
+          <div class="field" data-key="contract_length">
+            <label for="f-contract-length">Contract Length</label>
+            <input type="text" id="f-contract-length" name="contract_length"
+                   placeholder="e.g. 6 months, 2 years"
+                   required aria-required="true" aria-describedby="err-contract-length" />
+            <p class="error-msg" id="err-contract-length">Contract length is required.</p>
+          </div>
+
+          <div class="field" data-key="contract_vehicle">
+            <label for="f-contract-vehicle">Contract Vehicle</label>
+            <input type="text" id="f-contract-vehicle" name="contract_vehicle"
+                   placeholder="e.g. GSA, IDIQ, Direct/Commercial"
+                   required aria-required="true" aria-describedby="err-contract-vehicle" />
+            <p class="error-msg" id="err-contract-vehicle">Contract vehicle is required.</p>
+          </div>
+
+          <div class="field" data-key="propulsion_type">
+            <label for="f-propulsion">Propulsion Type</label>
+            <input type="text" id="f-propulsion" name="propulsion_type"
+                   placeholder="e.g. Internal Combustion, Electric, Hybrid"
+                   required aria-required="true" aria-describedby="err-propulsion" />
+            <p class="error-msg" id="err-propulsion">Propulsion type is required.</p>
+          </div>
+
+          <div class="field span-2" data-key="test_scope">
+            <label for="f-test-scope">Test Scope / Requirements</label>
+            <textarea id="f-test-scope" name="test_scope"
+                      placeholder="Describe the test articles, cycles, standards, instrumentation, deliverables…"
+                      required aria-required="true" aria-describedby="err-test-scope"></textarea>
+            <p class="error-msg" id="err-test-scope">Test scope / requirements are required.</p>
+          </div>
+
+          <div class="field" data-key="dur_schedule">
+            <label for="f-schedule">Duration / Schedule</label>
+            <input type="text" id="f-schedule" name="dur_schedule"
+                   placeholder="e.g. Q3 2026 start, 12-week program"
+                   required aria-required="true" aria-describedby="err-schedule" />
+            <p class="error-msg" id="err-schedule">Duration / schedule is required.</p>
+          </div>
+
+          <div class="field" data-key="location">
+            <label for="f-location">Test Location / Facility</label>
+            <input type="text" id="f-location" name="location"
+                   placeholder="e.g. Auburn Hills, MI — Cell 4"
+                   required aria-required="true" aria-describedby="err-location" />
+            <p class="error-msg" id="err-location">Test location / facility is required.</p>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+            <span class="spinner" id="spinner" hidden aria-hidden="true"></span>
+            <span id="submitLabel">Request Quote</span>
+          </button>
+          <span class="form-hint" id="formHint">Complete all required fields to submit.</span>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" id="liveStatus"></p>
+      </form>
+
+      <!-- ============ Success panel ============ -->
+      <section class="success-panel" id="successPanel" aria-labelledby="successTitle">
+        <div class="success-head">
+          <div class="success-check" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 12.5l5 5 10-11" stroke="#0A3355" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="successTitle" tabindex="-1">Quote request submitted</h2>
+            <p>The quoting team has received the request below.</p>
+          </div>
+        </div>
+
+        <dl class="summary" id="summaryList"></dl>
+
+        <div class="success-actions">
+          <button type="button" class="btn btn-primary" id="submitAnotherBtn">Submit another</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span class="tagline">Energineering <span>your future</span></span>
+    <span class="meta">Dumarey Group — USA Sales · Internal quote-intake tool</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var ENDPOINT = (document.querySelector('meta[name="quote-endpoint"]') || {}).content || "/api/quote";
+
+  // JSON keys in required payload order, with display labels for the summary.
+  var FIELDS = [
+    { key: "name",               label: "Requestor / Company Name", id: "f-name" },
+    { key: "project_type",       label: "Project Type",             id: "f-project-type" },
+    { key: "approximate_budget", label: "Approximate Budget",       id: "f-budget", optional: true },
+    { key: "contract_length",    label: "Contract Length",          id: "f-contract-length" },
+    { key: "contract_vehicle",   label: "Contract Vehicle",         id: "f-contract-vehicle" },
+    { key: "propulsion_type",    label: "Propulsion Type",          id: "f-propulsion" },
+    { key: "test_scope",         label: "Test Scope / Requirements", id: "f-test-scope" },
+    { key: "dur_schedule",       label: "Duration / Schedule",      id: "f-schedule" },
+    { key: "location",           label: "Test Location / Facility", id: "f-location" }
+  ];
+
+  var form = document.getElementById("quoteForm");
+  var submitBtn = document.getElementById("submitBtn");
+  var submitLabel = document.getElementById("submitLabel");
+  var spinner = document.getElementById("spinner");
+  var formHint = document.getElementById("formHint");
+  var errorBanner = document.getElementById("submitError");
+  var successPanel = document.getElementById("successPanel");
+  var summaryList = document.getElementById("summaryList");
+  var liveStatus = document.getElementById("liveStatus");
+  var budgetInput = document.getElementById("f-budget");
+  var usd = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0
+  });
+
+  function el(field)      { return document.getElementById(field.id); }
+  function wrapper(input) { return input.closest(".field"); }
+  function value(field)   { return el(field).value.trim(); }
+
+  // ---------- Validation ----------
+  function fieldIsValid(field) {
+    if (field.optional) return true;
+    return value(field) !== "";
+  }
+
+  function formIsValid() {
+    return FIELDS.every(fieldIsValid);
+  }
+
+  function showFieldError(field, show) {
+    var input = el(field);
+    wrapper(input).classList.toggle("has-error", show);
+    input.setAttribute("aria-invalid", show ? "true" : "false");
+  }
+
+  function refreshSubmitState() {
+    var valid = formIsValid();
+    submitBtn.disabled = !valid;
+    formHint.textContent = valid
+      ? "Ready to submit."
+      : "Complete all required fields to submit.";
+  }
+
+  FIELDS.forEach(function (field) {
+    var input = el(field);
+    input.addEventListener("input", function () {
+      // Clear the error as soon as the field becomes valid again.
+      if (fieldIsValid(field)) showFieldError(field, false);
+      refreshSubmitState();
+    });
+    input.addEventListener("blur", function () {
+      showFieldError(field, !fieldIsValid(field));
+    });
+  });
+
+  // ---------- Currency formatting (approximate_budget) ----------
+  budgetInput.addEventListener("input", function () {
+    // Allow only currency characters while typing.
+    var cleaned = budgetInput.value.replace(/[^\d$,.\s]/g, "");
+    if (cleaned !== budgetInput.value) budgetInput.value = cleaned;
+  });
+  budgetInput.addEventListener("blur", function () {
+    var digits = budgetInput.value.replace(/[^\d.]/g, "");
+    if (digits === "") { budgetInput.value = ""; return; }
+    var amount = parseFloat(digits);
+    budgetInput.value = isNaN(amount) ? "" : usd.format(amount);
+  });
+
+  // ---------- Submit ----------
+  function setLoading(loading) {
+    spinner.hidden = !loading;
+    submitLabel.textContent = loading ? "Submitting…" : "Request Quote";
+    submitBtn.disabled = loading || !formIsValid();
+    FIELDS.forEach(function (field) { el(field).disabled = loading; });
+  }
+
+  function buildPayload() {
+    var payload = {};
+    FIELDS.forEach(function (field) { payload[field.key] = value(field); });
+    return payload;
+  }
+
+  function renderSummary(payload) {
+    summaryList.textContent = "";
+    FIELDS.forEach(function (field) {
+      var row = document.createElement("div");
+      row.className = "summary-row";
+      var dt = document.createElement("dt");
+      dt.textContent = field.label;
+      var dd = document.createElement("dd");
+      if (payload[field.key] === "") {
+        dd.textContent = "Not provided";
+        dd.className = "empty";
+      } else {
+        dd.textContent = payload[field.key];
+      }
+      row.appendChild(dt);
+      row.appendChild(dd);
+      summaryList.appendChild(row);
+    });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    var allValid = true;
+    FIELDS.forEach(function (field) {
+      var ok = fieldIsValid(field);
+      showFieldError(field, !ok);
+      if (!ok) allValid = false;
+    });
+    if (!allValid) {
+      var firstBad = FIELDS.filter(function (f) { return !fieldIsValid(f); })[0];
+      if (firstBad) el(firstBad).focus();
+      return;
+    }
+
+    var payload = buildPayload();
+    errorBanner.classList.remove("show");
+    setLoading(true);
+    liveStatus.textContent = "Submitting quote request…";
+
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Server responded with status " + response.status);
+        }
+        setLoading(false);
+        liveStatus.textContent = "Quote request submitted successfully.";
+        renderSummary(payload);
+        form.style.display = "none";
+        successPanel.classList.add("show");
+        document.getElementById("successTitle").focus();
+      })
+      .catch(function (err) {
+        setLoading(false);
+        liveStatus.textContent = "Submission failed.";
+        errorBanner.textContent =
+          "The request could not be submitted (" + err.message +
+          "). Your entries are preserved — please try again.";
+        errorBanner.classList.add("show");
+        errorBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+  });
+
+  // ---------- Reset for back-to-back entries ----------
+  document.getElementById("submitAnotherBtn").addEventListener("click", function () {
+    form.reset();
+    FIELDS.forEach(function (field) {
+      showFieldError(field, false);
+    });
+    errorBanner.classList.remove("show");
+    successPanel.classList.remove("show");
+    form.style.display = "";
+    refreshSubmitState();
+    liveStatus.textContent = "";
+    el(FIELDS[0]).focus();
+  });
+
+  refreshSubmitState();
+})();
+</script>
+
+</body>
+</html>
