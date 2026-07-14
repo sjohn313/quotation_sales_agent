@@ -1,24 +1,62 @@
-trigger:
-  - main                      # or whatever your default branch is
+# azure-pipelines.yml
+# Build Docker image -> push to ACR -> deploy container to Azure App Service (Linux)
+# App Service pulls the image via its own managed identity (no admin creds in this file).
 
-pool:
-  vmImage: 'ubuntu-latest'    # Microsoft-hosted agent — has Docker built in
+trigger:
+  branches:
+    include:
+      - main                          # <-- change if your default branch differs
 
 variables:
-  dockerRegistryServiceConnection: 'new-service-connection'
-  imageRepository: 'sales-quote-agent'
-  containerRegistry: 'quote.azurecr.io'
-  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
-  tag: '$(Build.BuildId)'
+  # --- Service connections (Project Settings > Service connections) ---
+  azureSubscription: 'devops-to-azure-service-connection'      # ARM (service principal) connection
+  acrServiceConnection: 'docker-registry-connection'    # Docker Registry connection for ACR
 
-steps:
-  - task: Docker@2
-    displayName: Build and push image to ACR
-    inputs:
-      command: buildAndPush
-      repository: $(imageRepository)
-      dockerfile: $(dockerfilePath)
-      containerRegistry: $(dockerRegistryServiceConnection)
-      tags: |
-        $(tag)
-        latest
+  # --- ACR + image ---
+  acrLoginServer: 'quote.azurecr.io'             # <-- your ACR login server
+  imageRepository: 'sales-quote-agent'                   # image name in ACR
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)'                             # immutable, per-build tag
+
+  # --- App Service ---
+  appServiceName: 'sales'                    # <-- your Web App name
+  vmImageName: 'ubuntu-latest'
+
+stages:
+- stage: Build
+  displayName: Build and push image
+  jobs:
+  - job: Build
+    pool:
+      vmImage: $(vmImageName)
+    steps:
+    - task: Docker@2
+      displayName: Build and push to ACR
+      inputs:
+        command: buildAndPush
+        repository: $(imageRepository)
+        dockerfile: $(dockerfilePath)
+        containerRegistry: $(acrServiceConnection)
+        tags: |
+          $(tag)
+          latest
+
+- stage: Deploy
+  displayName: Deploy to App Service
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - deployment: Deploy
+    pool:
+      vmImage: $(vmImageName)
+    environment: 'production'         # ADO Environment; attach approvals here if this is prod
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebAppContainer@1
+            displayName: Deploy container to App Service
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(appServiceName)
+              containers: '$(acrLoginServer)/$(imageRepository):$(tag)'
