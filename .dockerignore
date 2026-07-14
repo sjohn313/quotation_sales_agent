@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+.gitignore
+.claude/
+.dockerignore
+Dockerfile
+azure-pipelines.yml
+test.py
+randomcode.txt
+sales_quote_agent/

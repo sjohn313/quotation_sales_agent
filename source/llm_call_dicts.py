@@ -19,7 +19,7 @@ messages_price = [
                                },
          {
              "role": "user",
-             "content": "tell me a joke",
+             "content": "Develop a price section of the quote",
          }
     ]
 
@@ -35,7 +35,25 @@ messages_quote = [
         },
         {
             "role": "user",
-            "content": "tell me a joke",
+            "content": "Develop a the complete quote section",
         }
     ]
+
+messages_duration = [
+        {
+            "role": "system",
+            "content": "Persona: {persona}."
+            "You will take the following info:"
+            "{customer_info.name}, {customer_info.project_type}, {customer_info.approximate_budget}, {customer_info.contract_length}, {customer_info.contract_vehicle}, {customer_info.propolsion_type}, {customer_info.test_scope}, {customer_info.dur_schedule}, {customer_info.location}"
+            "Create each section according to the following rubrics:"
+            "{quote_rubric} = quote rubric, following instructions closely."
+            ""        
+        },
+        {
+            "role": "user",
+            "content": "Develop a duration section of the quote",
+        }
+    ]
+
+
 
