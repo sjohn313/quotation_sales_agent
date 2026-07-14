@@ -1,56 +1,24 @@
-# azure-pipelines.yml
 trigger:
-  branches:
-    include:
-      - main
+  - main                      # or whatever your default branch is
+
+pool:
+  vmImage: 'ubuntu-latest'    # Microsoft-hosted agent — has Docker built in
 
 variables:
-  # --- REQUIRED: fill these in with your Azure DevOps / Azure resource names ---
-  dockerRegistryServiceConnection: ''   # Docker Registry service connection to your ACR
-  azureSubscriptionConnection: ''       # ARM service connection to your subscription
-  acrLoginServer: 'myuniqueacr.azurecr.io'
+  dockerRegistryServiceConnection: 'sales-quote-tool-service-connection'
   imageRepository: 'sales-quote-agent'
-  webAppName: 'my-web-app'              # your App Service (Web App for Containers) name
-  # --- end required ---
-  tag: '$(Build.BuildId)'               # immutable tag; do NOT use 'latest' for deploys
-  vmImageName: 'ubuntu-latest'
+  containerRegistry: 'quote.azurecr.io'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)'
 
-stages:
-  - stage: Build
-    displayName: Build and push image
-    jobs:
-      - job: Build
-        pool:
-          vmImage: $(vmImageName)
-        steps:
-          - task: Docker@2
-            displayName: Build and push to ACR
-            inputs:
-              command: buildAndPush
-              repository: $(imageRepository)
-              dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-              containerRegistry: $(dockerRegistryServiceConnection)
-              tags: |
-                $(tag)
-
-  - stage: Deploy
-    displayName: Deploy to App Service
-    dependsOn: Build
-    condition: succeeded()
-    jobs:
-      - deployment: Deploy
-        pool:
-          vmImage: $(vmImageName)
-        environment: 'production'        # creates an Environment in ADO; lets you add approval gates later
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: AzureWebAppContainer@1
-                  displayName: Deploy container to Web App
-                  inputs:
-                    azureSubscription: $(azureSubscriptionConnection)
-                    appName: $(webAppName)
-                    imageName: '$(acrLoginServer)/$(imageRepository):$(tag)'
-                    # uvicorn listens on 8000 inside the container; tell App Service
-                    appSettings: '-WEBSITES_PORT 8000'
+steps:
+  - task: Docker@2
+    displayName: Build and push image to ACR
+    inputs:
+      command: buildAndPush
+      repository: $(imageRepository)
+      dockerfile: $(dockerfilePath)
+      containerRegistry: $(dockerRegistryServiceConnection)
+      tags: |
+        $(tag)
+        latest
