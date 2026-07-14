@@ -23,21 +23,3 @@ def llm_call(messages: list, api_key: str) -> str:
         model=deployment
     )
     return response.choices[0].message.content
-
-
-#Testing API Call to Foundry Deployment
-if __name__ == "__main__":
-    api_key = os.getenv("AZURE_OPENAI_API_KEY")
-
-    messages = [
-         {
-             "role": "system",
-             "content": "You are a terrible comedian.",
-         },
-         {
-             "role": "user",
-             "content": "tell me a joke",
-         }
-    ]
-
-    print(llm_call(messages, api_key))

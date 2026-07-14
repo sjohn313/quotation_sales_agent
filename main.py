@@ -1,14 +1,14 @@
 from fastapi import FastAPI, HTTPException
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
-from source.llmcall import llm_call
-from source.llm_call_dicts import messages_price, messages_quote
-import os
+# from pydantic import BaseModel
+# from source.llmcall import llm_call
+# from source.llm_call_dicts import messages_price, messages_quote
+# import os
 
-load_dotenv()
+# load_dotenv()
 
-api_key = os.getenv("AZURE_OPENAI_API_KEY")
+# api_key = os.getenv("AZURE_OPENAI_API_KEY")
 
 app = FastAPI()
 
@@ -22,35 +22,26 @@ app = FastAPI()
 async def read_index():
     return FileResponse("index.html")
 
-class CustomerInfo(BaseModel):
-    name: str
-    project_type: str
-    approximate_budget: str
-    contract_length: str
-    contract_vehicle: str
-    propulsion_type: str
-    test_scope: str
-    dur_schedule: str
-    location: str
+# class CustomerInfo(BaseModel):
+#     name: str
+#     project_type: str
+#     approximate_budget: str
+#     contract_length: str
+#     contract_vehicle: str
+#     propulsion_type: str
+#     test_scope: str
+#     dur_schedule: str
+#     location: str
 
-@app.post("/api/quote")
-async def receive_customer_info(customer_info: CustomerInfo):
-    print(customer_info.model_dump())
+# @app.post("/api/quote")
+# async def receive_customer_info(customer_info: CustomerInfo):
+#     print(customer_info.model_dump())
 
-    test_messages = [
-        {
-            "role": "system",
-            "content": "you are a poet",
-        },
-        {
-            "role": "user",
-            "content": f"write me a story about {customer_info.name}, that makes me cry",
-        }
-    ]
-
-    var1 = llm_call(test_messages, api_key)
-    print(var1)
-    return {"story": var1}
+#     price_output = llm_call(messages_price, api_key)
+#     quote_output = llm_call(messages_quote, api_key)
+#     duration_output = llm_call(messages_price, api_key)
+#     var1 = llm_call(messages_price, api_key)
+#     return {"story": var1}
 
 
 # def generate_price(var1 = dict, api_key = str) -> str:
