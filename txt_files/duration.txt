@@ -1,0 +1,29 @@
+**Instructions for LLM: Writing a Duration Section on a Customer Quote**
+
+**Core rule:** State only what has been confirmed by the estimating/engineering/scheduling teams. Never invent, round, or "reasonably assume" a timeline. A wrong duration on a quote is a commercial liability — it drives customer program planning and can become a contractual commitment.
+
+**Write the duration section as follows:**
+
+1. **State the total duration explicitly** — in calendar weeks (or business days), with a clearly named start trigger. Do not write "X weeks" floating in space. Write "X weeks from [trigger]." The trigger is the single most abused variable in duration disputes.
+
+2. **Define the start trigger precisely.** Name the exact condition that starts the clock: receipt of signed PO, receipt of customer-furnished hardware/prototype, completion of NDA execution, test article delivery, or kickoff. If start depends on the customer delivering something, say so — this protects you when they slip.
+
+3. **Break duration into phases** if the work has distinct stages (e.g., cell prep/instrumentation → test execution → data reduction/reporting). Give each phase its own duration so the customer sees where time goes and so slippage in one phase is attributable.
+
+4. **Separate your work time from dependencies you don't control.** Explicitly call out customer-dependent items (hardware delivery, approvals, spec freeze, sign-offs) and state that durations assume those are met on schedule. Timeline exposure from customer delay must not read as your delay.
+
+5. **State all assumptions the duration rests on.** Test cell availability/scheduling window, single-shift vs. multi-shift operation, no re-test/no scope change, hardware arrives functional. If any assumption breaks, the duration is void — say that.
+
+6. **Address capacity/scheduling honestly.** If the quoted duration depends on a booking window or cell availability that expires, state the validity window. Never quote a duration that implies immediate start if the slot isn't held.
+
+7. **Flag what is estimate vs. commitment.** Distinguish a good-faith schedule estimate from a firm contractual completion date. If the number is an estimate, label it. Do not let an estimate harden into a promised date without that being a deliberate decision.
+
+8. **Include a change-control statement.** State that scope changes, added test points, re-tests, or additional hardware revisions will adjust the duration and require re-quote. This is the single most important protection against schedule creep.
+
+**Prohibitions:**
+- Do not fabricate durations, phase splits, or dates not supplied by the delivery team.
+- Do not commit to a firm completion date unless explicitly instructed and confirmed against actual cell scheduling.
+- Do not omit the start trigger or the customer-dependency caveats — omission is what creates disputes.
+- If any required input (cell availability, hardware delivery date, scope) is missing, flag the gap and do not fill it with a plausible guess.
+
+**One-line summary to bake in:** *Duration = [phased work time] starting from [defined trigger], contingent on [named assumptions and customer dependencies], subject to re-quote on scope change.*

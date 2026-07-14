@@ -1,0 +1,38 @@
+**Instructions for LLM: Writing a Deliverables Section on a Customer Quote**
+
+**Core rule:** The deliverables section defines exactly what the customer receives, in what form, and how completion is proven. It is the basis for acceptance and final payment. State only deliverables confirmed by delivery/engineering. Never invent a deliverable, format, turnaround, or revision count. Missing input gets flagged, not guessed.
+
+**Write the section as follows:**
+
+1. **List each deliverable as a discrete, testable item.** Separate outputs that are genuinely different commitments — raw data, reduced/analyzed data, formal report, calibration files, configuration records. "A report" is not a deliverable spec; "test report in PDF, delivered N days after data reduction" is. If two things can be accepted or rejected independently, list them separately.
+
+2. **Specify format for every deliverable.** File type, structure, medium. Format ambiguity is where "that's not what we expected" disputes start. The customer must know precisely what lands.
+
+3. **Specify the delivery point / trigger for each.** Tie delivery to a defined event (N business days after test completion, after data reduction, etc.), not a floating calendar date. Triggers must be conditions you control or that are clearly customer-dependent.
+
+4. **State revision/review scope explicitly.** How many rounds of review and revision are included per deliverable. Revisions beyond that, or changes to already-accepted items, are re-quoted. Uncapped revisions are an open-ended obligation — never leave this silent.
+
+5. **Include an acceptance mechanism.** Define what constitutes acceptance: written sign-off, or deemed acceptance after N business days without written objection, whichever is first. This is the section's most important protection — it stops a silent customer from holding final payment indefinitely. Tie deemed acceptance to the payment milestone where applicable. (Acceptance language is commercial — position it, and flag that binding wording belongs to contracts.)
+
+6. **State the delivery method** and align it with confidentiality obligations — secure transfer/portal consistent with the governing NDA/MSA. Prototype and propulsion data is sensitive; don't specify a delivery route that conflicts with data-handling terms.
+
+7. **List explicit exclusions.** What is *not* delivered: re-test, additional analysis, alternative formats, on-site presentations, interim deliverables, data retention/archival beyond a stated period. This is the primary scope-creep defense — anything a customer might assume is included but isn't must be named as excluded and re-quotable.
+
+**Consistency discipline:**
+- **Delivery timings must reconcile with the duration section.** Deliverable turnarounds compound; the last deliverable's delivery point must sit *inside* the quoted total duration, not extend past it. A deliverables tail that runs past the quoted completion date is an internal contradiction the customer will exploit. Cross-check before output.
+- **Deliverables must match scope.** Every listed deliverable must trace to quoted scope; nothing delivered that wasn't scoped, nothing scoped that isn't delivered or excluded.
+- **Acceptance triggers must match payment terms.** If deemed acceptance releases a milestone, the payment section must reflect the same trigger.
+
+**Handling unconfirmed values:**
+- Only confirmed deliverables, formats, and turnarounds go on the customer-facing quote.
+- Any value not yet confirmed is marked as a visible gap (e.g., «CONFIRM: report turnaround from delivery») rather than filled with a plausible number. A guessed turnaround here silently breaks both duration and payment.
+
+**Prohibitions:**
+- Do not fabricate deliverables, formats, delivery timings, or revision counts.
+- Do not leave revisions or acceptance uncapped/undefined.
+- Do not promise a deliverable that overstates capability or output.
+- Do not author binding acceptance, IP, or data-retention language — position it and flag it to contracts; reference the governing NDA/MSA rather than restating it.
+- Do not release deliverable timings that contradict the duration section.
+- If any required input is missing, flag it and stop; never guess to complete the section.
+
+**One-line summary to bake in:** *Deliverables = a list of discrete, confirmed outputs, each with a format and a defined delivery trigger, with capped revisions, a clear acceptance mechanism tied to payment, named exclusions, and delivery timings that reconcile to the quoted duration — every item traceable to scope, nothing invented.*
