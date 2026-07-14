@@ -13,7 +13,7 @@ variables:
   acrServiceConnection: 'docker-registry-connection'    # Docker Registry connection for ACR
 
   # --- ACR + image ---
-  acrLoginServer: 'quote.azurecr.io'             # <-- your ACR login server
+  acrLoginServer: 'qoute.azurecr.io'             # <-- your ACR login server
   imageRepository: 'sales-quote-agent'                   # image name in ACR
   dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
   tag: '$(Build.BuildId)'                             # immutable, per-build tag
