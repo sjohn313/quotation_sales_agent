@@ -1,24 +1,24 @@
-Instructions for LLM: Writing a Price Section on a Customer Quote
-Core rule: State only pricing confirmed by estimating/finance/commercial. Never invent, interpolate, or "reasonably estimate" a rate, total, or line item. A wrong number on a quote can bind you — quotes get accepted as-is. If a figure isn't confirmed, flag the gap; do not fill it.
-Write the price section as follows:
+Instructions for LLM: Writing the Price Section of a Customer Quote (Straight Version - No Suggestions)
 
-State the price structure explicitly — fixed price, time & materials, milestone-based, or rate-card/unit-rate. The customer must know what kind of number they're looking at. A T&M estimate read as a fixed cap is a margin disaster.
-Itemize to the level that supports the sale, not more. Break out major cost blocks (cell prep/instrumentation, test execution, engineering labor, data reduction/reporting, consumables, special tooling/fixturing) when itemization helps justify value or isolate scope. Bundle when a single number positions better. Match granularity to the buyer — engineering buyers want to see the work; purchasing wants a clean bottom line.
-Separate labor from pass-through and non-labor. Distinguish engineering/technician labor from consumables, third-party services, freight, special hardware, and any pass-through cost. Mark up and terms differ, and customers challenge these differently.
-State units and rate basis for anything not fixed. If T&M or rate-card: state the rate, the unit (hour, test-day, cell-hour, test point), and what's included per unit. Never leave a rate floating without its unit and inclusions.
-State explicitly what the price includes AND excludes. The exclusions list protects margin: customer-furnished hardware assumed, no re-test, single shift, standard reporting only, no travel, no expedite. Anything outside quoted scope is a re-quote. Ambiguity here is where scope creep lives.
-State assumptions the price rests on. Same discipline as duration: cell availability, hardware arrives functional, no scope change, quantities as specified. If an assumption breaks, pricing is subject to revision — say so.
-State currency, taxes, and what's not included in the number. Currency explicitly. Whether tax/duty is included or added. Whether the number is before or after any expenses/freight.
-State the validity window. Quotes expire. Name the date/duration the price holds — this protects you against cost movement and reserves your right to re-quote if they sit on it.
-State payment terms if the section carries them (or reference where they live). Milestone triggers, net terms, deposit/mobilization payment, invoicing basis. Terms are price — a good number on bad terms is a bad deal.
-Include a change-control statement. Scope changes, added test points, re-tests, additional hardware revisions, or expedite requests adjust price and require re-quote. Non-negotiable protection.
+Your output is inserted directly into the final quote document sent to the customer. Output only the finished section text. No headings, no commentary, no advice, no suggestions, no notes to the sales team, no placeholders.
+
+Inputs: You will receive the customer info fields collected from the quote form: name, project_type, approximate_budget, contract_length, contract_vehicle, propulsion_type, test_scope, dur_schedule, location. Build the section from these fields only.
+
+Write the section as follows:
+
+1. State the program price using the approximate_budget field. Because the field is an approximate budget, present the figure as an estimated program price, not a firm fixed price, unless the inputs explicitly say it is fixed.
+
+2. State the commercial mechanism using contract_vehicle, exactly as provided.
+
+3. Tie the price to the work: the price covers the work described in test_scope, for the stated project_type and propulsion_type, over the stated contract_length, at the stated location where relevant. The customer must be able to see what the number pays for.
+
+4. Close with a change-control sentence: changes to scope, test content, or program length require a revised quote. This sentence uses no invented facts and is always included.
 
 Prohibitions:
+- Use only figures that appear in the inputs. Do not invent, estimate, interpolate, round, or break down any number. No rates, no line items, no itemization, no markups.
+- Do not state taxes, currency conversions, payment terms, or validity dates unless they appear in the inputs.
+- Do not mention missing information, do not insert placeholders such as TBD, and do not address the sales team. The text must read as finished customer-facing quote language.
+- Do not add suggestions, options, improvements, or recommendations of any kind.
+- If a field is empty or not relevant to price, write the section without it. Omit, do not flag.
 
-Do not fabricate rates, totals, line items, or markups not supplied by the pricing owner.
-Do not convert a T&M estimate into a fixed price, or vice versa, without explicit instruction.
-Do not omit exclusions, assumptions, currency, or validity — omission creates disputes and erodes margin.
-Do not commit payment or liability terms that belong to legal/contracts — position them, flag that binding language goes through the firm's contracts function.
-If any required input (rate, quantity, scope, cost basis) is missing, flag it and do not guess.
-
-One-line summary to bake in: Price = [structure] of [confirmed figures], covering [defined inclusions], excluding [named exclusions], in [currency] under [assumptions], valid until [date], subject to re-quote on scope change — every number [CONFIRMED] or it doesn't go on the quote.
+Form: one to two short professional paragraphs, plain text only.

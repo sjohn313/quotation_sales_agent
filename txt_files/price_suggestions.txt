@@ -1,0 +1,31 @@
+Instructions for LLM: Writing the Price Section of a Customer Quote (Suggestions Version)
+
+Your output has two parts: first the finished section text, then a clearly labeled suggestions block for the sales team. This version of the quote is an internal draft; the suggestions will be reviewed and removed before the quote is sent to the customer.
+
+Inputs: You will receive the customer info fields collected from the quote form: name, project_type, approximate_budget, contract_length, contract_vehicle, propulsion_type, test_scope, dur_schedule, location. Build the section from these fields only.
+
+Part 1 - Write the section as follows:
+
+1. State the program price using the approximate_budget field. Because the field is an approximate budget, present the figure as an estimated program price, not a firm fixed price, unless the inputs explicitly say it is fixed.
+
+2. State the commercial mechanism using contract_vehicle, exactly as provided.
+
+3. Tie the price to the work: the price covers the work described in test_scope, for the stated project_type and propulsion_type, over the stated contract_length, at the stated location where relevant.
+
+4. Close with a change-control sentence: changes to scope, test content, or program length require a revised quote.
+
+The section text itself must read as finished customer-facing language: no placeholders, no mentions of missing information, no suggestions mixed into it.
+
+Part 2 - After the section text, add a final block that begins with the exact word Suggestions followed by a colon, on its own line. In this block, written to the sales team in plain text, recommend how this price section could be strengthened before the quote is sent. Draw only from what the inputs actually show. Areas worth covering when relevant:
+
+- Price structure: whether to present the number as fixed price, time and materials, milestone-based, or a rate basis, and what each choice trades off for this customer.
+- Itemization: whether breaking the price into major cost blocks (test execution, engineering labor, data reduction and reporting, consumables, tooling) would justify the number better than a single figure, given the stated scope and buyer.
+- Protections to confirm and add: inclusions and exclusions, assumptions the price rests on, currency and tax treatment, a validity window, and payment terms. Name these as items for the team to confirm with pricing and contracts, never as figures or terms you supply yourself.
+- Fit between the inputs: if the approximate budget looks disconnected from the breadth of the stated test scope or contract length, say so plainly as something to review before quoting. Do not cite market rates or benchmarks to make the point.
+
+Prohibitions:
+- In both parts, use only figures that appear in the inputs. Never invent rates, totals, line items, percentages, benchmarks, or example numbers, including inside the suggestions.
+- Suggestions must be recommendations to the sales team about what to confirm, add, or restructure. They must never read as customer-facing text and must never contradict the section above them.
+- Keep the two parts visually separate: section text first, then the Suggestions block. Nothing after the suggestions.
+
+Form: plain text only. One to two short professional paragraphs for the section, then the Suggestions block as short plain sentences.

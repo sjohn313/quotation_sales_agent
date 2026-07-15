@@ -6,18 +6,6 @@ from source.llmcall import llm_call
 from source.download import download_word_document, create_word_document
 import os
 
-with open("txt_files/duration.txt", "r", encoding="utf-8") as f:
-    duration_rubric = f.read()
-
-with open("txt_files/persona.txt", "r", encoding="utf-8") as f:
-    persona = f.read()
-
-with open("txt_files/price.txt", "r", encoding="utf-8") as f:
-    price_rubric = f.read()
-
-with open("txt_files/deliverables.txt", "r", encoding="utf-8") as f:
-    deliverable_rubric = f.read()
-
 load_dotenv()
 
 api_key = os.getenv("AZURE_OPENAI_API_KEY")
@@ -38,10 +26,36 @@ class CustomerInfo(BaseModel):
     test_scope: str
     dur_schedule: str
     location: str
+    offer_suggestions: bool
+
 
 @app.post("/api/quote")
 async def receive_customer_info(customer_info: CustomerInfo):
     # BaseModel -> plain dict, once per request
+    with open("txt_files/persona.txt", "r", encoding="utf-8") as f:
+            persona = f.read()
+    
+    if customer_info.offer_suggestions == False:
+
+        with open("txt_files/duration.txt", "r", encoding="utf-8") as f:
+            duration_rubric = f.read()
+
+        with open("txt_files/price.txt", "r", encoding="utf-8") as f:
+            price_rubric = f.read()
+
+        with open("txt_files/deliverables.txt", "r", encoding="utf-8") as f:
+            deliverable_rubric = f.read()
+    
+    else:
+        with open("txt_files/duration_suggestions.txt", "r", encoding="utf-8") as f:
+            duration_rubric = f.read()
+
+        with open("txt_files/price_suggestions.txt", "r", encoding="utf-8") as f:
+            price_rubric = f.read()
+
+        with open("txt_files/deliverables_suggestions.txt", "r", encoding="utf-8") as f:
+            deliverable_rubric = f.read()
+
     info = customer_info.model_dump()
 
     price_messages = [

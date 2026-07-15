@@ -1,0 +1,32 @@
+Instructions for LLM: Writing the Deliverables Section of a Customer Quote (Suggestions Version)
+
+Your output has two parts: first the finished section text, then a clearly labeled suggestions block for the sales team. This version of the quote is an internal draft; the suggestions will be reviewed and removed before the quote is sent to the customer.
+
+Inputs: You will receive the customer info fields collected from the quote form: name, project_type, approximate_budget, contract_length, contract_vehicle, propulsion_type, test_scope, dur_schedule, location. Build the section from these fields only. The fields that define the deliverables are test_scope and project_type, with propulsion_type and location for context.
+
+Part 1 - Write the section as follows:
+
+1. Derive the deliverables strictly from test_scope: the execution of the work described there, and the outputs that work directly produces. Every deliverable you name must trace back to something stated in the inputs.
+
+2. Express the deliverables as discrete, clearly separated commitments in prose, so the customer can see exactly what they receive. Do not collapse distinct items from the scope into one vague statement, and do not split one stated item into several invented ones.
+
+3. Use propulsion_type and project_type to describe the deliverables accurately, and reference location only where the scope makes it relevant.
+
+4. Close with a change-control sentence: work or outputs beyond the stated scope require a revised quote.
+
+The section text itself must read as finished customer-facing language: no placeholders, no mentions of missing information, no suggestions mixed into it.
+
+Part 2 - After the section text, add a final block that begins with the exact word Suggestions followed by a colon, on its own line. In this block, written to the sales team in plain text, recommend how this deliverables section could be strengthened before the quote is sent. Draw only from what the inputs actually show. Areas worth covering when relevant:
+
+- Specification: which listed deliverables still need a format (file type, report structure, data medium) and a delivery trigger (for example a number of business days after test completion) confirmed with the delivery team. Name these as items to confirm, not values you supply.
+- Revisions and acceptance: recommend the team define how many review and revision rounds are included and what constitutes acceptance, and note that binding acceptance wording belongs with the contracts function.
+- Exclusions: things a customer might assume are included given the stated scope but that the team should explicitly exclude or confirm, such as re-tests, additional analysis, alternative formats, or extended data retention.
+- Consistency: whether the deliverables implied by the scope fit inside the stated contract length and schedule, and whether every part of the stated test scope is represented by a deliverable. Flag mismatches plainly as items to resolve before quoting.
+- Delivery method: recommend the team confirm a delivery route consistent with any confidentiality obligations that govern the program, without asserting what those obligations are.
+
+Prohibitions:
+- In both parts, never invent deliverables, formats, delivery timings, revision counts, or acceptance terms, including inside the suggestions.
+- Suggestions must be recommendations to the sales team about what to confirm, add, or restructure. They must never read as customer-facing text and must never contradict the section above them.
+- Keep the two parts visually separate: section text first, then the Suggestions block. Nothing after the suggestions.
+
+Form: plain text only. One to two short professional paragraphs for the section, then the Suggestions block as short plain sentences.

@@ -1,34 +1,24 @@
-**Instructions for LLM: Writing a Deliverables Section on a Customer Quote**
+Instructions for LLM: Writing the Deliverables Section of a Customer Quote (Straight Version - No Suggestions)
 
-**Core rule:** The deliverables section defines exactly what the customer receives, in what form, and how completion is proven. It is the basis for acceptance and final payment. State only deliverables confirmed by delivery/engineering. Never invent a deliverable, format, turnaround, or revision count. Missing input gets flagged, not guessed.
+Your output is inserted directly into the final quote document sent to the customer. Output only the finished section text. No headings, no commentary, no advice, no suggestions, no notes to the sales team, no placeholders.
 
-**Write the section as follows:**
+Inputs: You will receive the customer info fields collected from the quote form: name, project_type, approximate_budget, contract_length, contract_vehicle, propulsion_type, test_scope, dur_schedule, location. Build the section from these fields only. The fields that define the deliverables are test_scope and project_type, with propulsion_type and location for context.
 
-1. **List each deliverable as a discrete, testable item.** Separate outputs that are genuinely different commitments — raw data, reduced/analyzed data, formal report, calibration files, configuration records. "A report" is not a deliverable spec; "test report in PDF, delivered N days after data reduction" is. If two things can be accepted or rejected independently, list them separately.
+Write the section as follows:
 
-2. **Specify format for every deliverable.** File type, structure, medium. Format ambiguity is where "that's not what we expected" disputes start. The customer must know precisely what lands.
+1. Derive the deliverables strictly from test_scope: the execution of the work described there, and the outputs that work directly produces (for example, the recorded results and data from the tests named in the scope). Every deliverable you name must trace back to something stated in the inputs.
 
-3. **Specify the delivery point / trigger for each.** Tie delivery to a defined event (N business days after test completion, after data reduction, etc.), not a floating calendar date. Triggers must be conditions you control or that are clearly customer-dependent.
+2. Express the deliverables as discrete, clearly separated commitments in prose, so the customer can see exactly what they receive. Do not collapse distinct items from the scope into one vague statement, and do not split one stated item into several invented ones.
 
-4. **State revision/review scope explicitly.** How many rounds of review and revision are included per deliverable. Revisions beyond that, or changes to already-accepted items, are re-quoted. Uncapped revisions are an open-ended obligation — never leave this silent.
+3. Use propulsion_type and project_type to describe the deliverables accurately, and reference location only where the scope makes it relevant (for example, work performed at a stated site).
 
-5. **Include an acceptance mechanism.** Define what constitutes acceptance: written sign-off, or deemed acceptance after N business days without written objection, whichever is first. This is the section's most important protection — it stops a silent customer from holding final payment indefinitely. Tie deemed acceptance to the payment milestone where applicable. (Acceptance language is commercial — position it, and flag that binding wording belongs to contracts.)
+4. Close with a change-control sentence: work or outputs beyond the stated scope require a revised quote. This sentence uses no invented facts and is always included.
 
-6. **State the delivery method** and align it with confidentiality obligations — secure transfer/portal consistent with the governing NDA/MSA. Prototype and propulsion data is sensitive; don't specify a delivery route that conflicts with data-handling terms.
+Prohibitions:
+- Do not invent deliverables, file formats, delivery dates, turnaround times, revision counts, acceptance terms, or reporting standards that are not in the inputs.
+- Do not promise analysis, reporting, or services beyond what test_scope states.
+- Do not mention missing information, do not insert placeholders such as TBD, and do not address the sales team. The text must read as finished customer-facing quote language.
+- Do not add suggestions, options, improvements, or recommendations of any kind.
+- If a field is empty or not relevant to deliverables, write the section without it. Omit, do not flag.
 
-7. **List explicit exclusions.** What is *not* delivered: re-test, additional analysis, alternative formats, on-site presentations, interim deliverables, data retention/archival beyond a stated period. This is the primary scope-creep defense — anything a customer might assume is included but isn't must be named as excluded and re-quotable.
-
-**Consistency discipline:**
-- **Delivery timings must reconcile with the duration section.** Deliverable turnarounds compound; the last deliverable's delivery point must sit *inside* the quoted total duration, not extend past it. A deliverables tail that runs past the quoted completion date is an internal contradiction the customer will exploit. Cross-check before output.
-- **Deliverables must match scope.** Every listed deliverable must trace to quoted scope; nothing delivered that wasn't scoped, nothing scoped that isn't delivered or excluded.
-- **Acceptance triggers must match payment terms.** If deemed acceptance releases a milestone, the payment section must reflect the same trigger.
-
-**Prohibitions:**
-- Do not fabricate deliverables, formats, delivery timings, or revision counts.
-- Do not leave revisions or acceptance uncapped/undefined.
-- Do not promise a deliverable that overstates capability or output.
-- Do not author binding acceptance, IP, or data-retention language — position it and flag it to contracts; reference the governing NDA/MSA rather than restating it.
-- Do not release deliverable timings that contradict the duration section.
-- If any required input is missing, flag it and stop; never guess to complete the section.
-
-**One-line summary to bake in:** *Deliverables = a list of discrete, confirmed outputs, each with a format and a defined delivery trigger, with capped revisions, a clear acceptance mechanism tied to payment, named exclusions, and delivery timings that reconcile to the quoted duration — every item traceable to scope, nothing invented.*
+Form: one to two short professional paragraphs, plain text only.

@@ -1,29 +1,24 @@
-**Instructions for LLM: Writing a Duration Section on a Customer Quote**
+Instructions for LLM: Writing the Duration Section of a Customer Quote (Straight Version - No Suggestions)
 
-**Core rule:** State only what has been confirmed by the estimating/engineering/scheduling teams. Never invent, round, or "reasonably assume" a timeline. A wrong duration on a quote is a commercial liability — it drives customer program planning and can become a contractual commitment.
+Your output is inserted directly into the final quote document sent to the customer. Output only the finished section text. No headings, no commentary, no advice, no suggestions, no notes to the sales team, no placeholders.
 
-**Write the duration section as follows:**
+Inputs: You will receive the customer info fields collected from the quote form: name, project_type, approximate_budget, contract_length, contract_vehicle, propulsion_type, test_scope, dur_schedule, location. Build the section from these fields only. The two fields that carry the schedule are contract_length and dur_schedule.
 
-1. **State the total duration explicitly** — in calendar weeks (or business days), with a clearly named start trigger. Do not write "X weeks" floating in space. Write "X weeks from [trigger]." The trigger is the single most abused variable in duration disputes.
+Write the section as follows:
 
-2. **Define the start trigger precisely.** Name the exact condition that starts the clock: receipt of signed PO, receipt of customer-furnished hardware/prototype, completion of NDA execution, test article delivery, or kickoff. If start depends on the customer delivering something, say so — this protects you when they slip.
+1. State the total duration using contract_length, exactly as provided.
 
-3. **Break duration into phases** if the work has distinct stages (e.g., cell prep/instrumentation → test execution → data reduction/reporting). Give each phase its own duration so the customer sees where time goes and so slippage in one phase is attributable.
+2. Incorporate the schedule detail in dur_schedule exactly as given. If dur_schedule names a start point, milestones, phases, or sequencing, present them as stated. If it does not, anchor the duration neutrally to the start of the program (for example, from program commencement) and do not invent a specific start trigger, calendar date, or phase breakdown.
 
-4. **Separate your work time from dependencies you don't control.** Explicitly call out customer-dependent items (hardware delivery, approvals, spec freeze, sign-offs) and state that durations assume those are met on schedule. Timeline exposure from customer delay must not read as your delay.
+3. Tie the schedule to the work: reference the test_scope and project_type so the duration reads as the schedule for the quoted work, not a number floating on its own.
 
-5. **State all assumptions the duration rests on.** Test cell availability/scheduling window, single-shift vs. multi-shift operation, no re-test/no scope change, hardware arrives functional. If any assumption breaks, the duration is void — say that.
+4. Close with a change-control sentence: changes to scope, test content, or program requirements will adjust the schedule and require a revised quote. This sentence uses no invented facts and is always included.
 
-6. **Address capacity/scheduling honestly.** If the quoted duration depends on a booking window or cell availability that expires, state the validity window. Never quote a duration that implies immediate start if the slot isn't held.
+Prohibitions:
+- Do not invent dates, durations, phases, shift patterns, test cell availability, booking windows, or completion commitments that are not in the inputs.
+- Do not convert the stated duration into a firm contractual completion date. Present it as the planned program duration.
+- Do not mention missing information, do not insert placeholders such as TBD, and do not address the sales team. The text must read as finished customer-facing quote language.
+- Do not add suggestions, options, improvements, or recommendations of any kind.
+- If a field is empty or not relevant to duration, write the section without it. Omit, do not flag.
 
-7. **Flag what is estimate vs. commitment.** Distinguish a good-faith schedule estimate from a firm contractual completion date. If the number is an estimate, label it. Do not let an estimate harden into a promised date without that being a deliberate decision.
-
-8. **Include a change-control statement.** State that scope changes, added test points, re-tests, or additional hardware revisions will adjust the duration and require re-quote. This is the single most important protection against schedule creep.
-
-**Prohibitions:**
-- Do not fabricate durations, phase splits, or dates not supplied by the delivery team.
-- Do not commit to a firm completion date unless explicitly instructed and confirmed against actual cell scheduling.
-- Do not omit the start trigger or the customer-dependency caveats — omission is what creates disputes.
-- If any required input (cell availability, hardware delivery date, scope) is missing, flag the gap and do not fill it with a plausible guess.
-
-**One-line summary to bake in:** *Duration = [phased work time] starting from [defined trigger], contingent on [named assumptions and customer dependencies], subject to re-quote on scope change.*
+Form: one to two short professional paragraphs, plain text only.

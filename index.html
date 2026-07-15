@@ -235,6 +235,49 @@
 
   .form-hint { font-size: 13px; color: var(--text-2); }
 
+  /* ============ Toggle switch ============ */
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 0;
+  }
+  /* Real checkbox stays invisible but focusable for keyboard/screen readers */
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .track {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--border);
+    position: relative;
+    flex: none;
+    transition: background-color 0.15s ease;
+  }
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(10, 51, 85, 0.3);
+    transition: transform 0.15s ease;
+  }
+  .switch input:checked + .track { background: var(--green); }
+  .switch input:checked + .track .knob { transform: translateX(18px); }
+  .switch input:focus-visible + .track {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .switch-text { font-size: 14px; font-weight: 600; color: var(--navy); }
+
   /* Spinner */
   .spinner {
     width: 16px;
@@ -480,6 +523,14 @@
             <p class="error-msg" id="err-location">Test location / facility is required.</p>
           </div>
 
+          <div class="field span-2">
+            <label class="switch">
+              <input type="checkbox" id="f-suggestions" name="offer_suggestions" checked />
+              <span class="track" aria-hidden="true"><span class="knob"></span></span>
+              <span class="switch-text" id="suggestionsText">Offer suggestions</span>
+            </label>
+          </div>
+
         </div>
 
         <div class="actions">
@@ -612,17 +663,31 @@
     budgetInput.value = isNaN(amount) ? "" : usd.format(amount);
   });
 
+  // ---------- Suggestions toggle ----------
+  var suggestionsToggle = document.getElementById("f-suggestions");
+  var suggestionsText = document.getElementById("suggestionsText");
+
+  function refreshSuggestionsText() {
+    suggestionsText.textContent = suggestionsToggle.checked
+      ? "Offer suggestions"
+      : "Do not offer suggestions";
+  }
+  suggestionsToggle.addEventListener("change", refreshSuggestionsText);
+  refreshSuggestionsText();
+
   // ---------- Submit ----------
   function setLoading(loading) {
     spinner.hidden = !loading;
     submitLabel.textContent = loading ? "Submitting…" : "Request Quote";
     submitBtn.disabled = loading || !formIsValid();
     FIELDS.forEach(function (field) { el(field).disabled = loading; });
+    suggestionsToggle.disabled = loading;
   }
 
   function buildPayload() {
     var payload = {};
     FIELDS.forEach(function (field) { payload[field.key] = value(field); });
+    payload.offer_suggestions = suggestionsToggle.checked;  // true / false
     return payload;
   }
 
@@ -718,6 +783,7 @@
     successPanel.classList.remove("show");
     form.style.display = "";
     refreshSubmitState();
+    refreshSuggestionsText();  // form.reset() put the toggle back to its default
     liveStatus.textContent = "";
     el(FIELDS[0]).focus();
   });
