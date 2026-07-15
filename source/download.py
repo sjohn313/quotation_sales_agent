@@ -1,94 +1,113 @@
+import copy
 import io
 import os
-from datetime import date
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
 from fastapi.responses import StreamingResponse
 
-# Brand colors, matching the logo and index.html
-GREEN = RGBColor(0x22, 0xC4, 0x52)  # darker brand green, readable as text on white
-GRAY = RGBColor(0x62, 0x74, 0x84)
-GREEN_HEX = "00ac8c"  # XML borders take a hex string, not an RGBColor
-
-# Relative to the project root, where uvicorn runs (same as index.html)
-LOGO_PATH = os.path.join("assets", "dumarey-logo.png")
+# Relative to the project root, where uvicorn runs (same as txt_files/ in main.py)
+TEMPLATE_PATH = os.path.join("assets", "Dumarey_Quote_Template.docx")
 
 
-def _add_green_rule(paragraph):
-    """Draw a thin brand-green line under a paragraph."""
-    pPr = paragraph._p.get_or_add_pPr()
-    pBdr = OxmlElement("w:pBdr")
-    bottom = OxmlElement("w:bottom")
-    bottom.set(qn("w:val"), "single")
-    bottom.set(qn("w:sz"), "12")  # border width in eighths of a point (1.5 pt)
-    bottom.set(qn("w:space"), "4")
-    bottom.set(qn("w:color"), GREEN_HEX)
-    pBdr.append(bottom)
-    pPr.append(pBdr)
+def _find_content_controls(document) -> dict:
+    """Map field name -> <w:sdt> element for every content control in the body.
 
-
-def _add_section(document, title: str, body_text: str):
-    heading = document.add_paragraph()
-    heading.paragraph_format.space_before = Pt(16)
-    heading.paragraph_format.space_after = Pt(6)
-    run = heading.add_run(title.upper())
-    run.font.bold = True
-    run.font.size = Pt(13)
-    run.font.color.rgb = GREEN
-    _add_green_rule(heading)
-
-    for line in body_text.split("\n"):
-        # Strip stray markdown the model may emit despite the prompt
-        line = line.replace("**", "").lstrip("#").strip()
-        if not line:
-            continue
-        paragraph = document.add_paragraph(line)
-        paragraph.paragraph_format.space_after = Pt(6)
-
-
-def create_word_document(price_text: str, duration_text: str, deliverable_text: str) -> io.BytesIO:
-    """Build a branded quote document with price, duration, and deliverable sections.
-
-    Returns an in-memory file buffer so nothing is written to disk.
+    A content control from the Developer tab is a <w:sdt> element. Its
+    Properties dialog stores the "Tag" box as <w:tag> and the "Title" box
+    as <w:alias>; we prefer the Tag and fall back to the Title.
     """
-    document = Document()
+    controls = {}
+    for sdt in document.element.body.iter(qn("w:sdt")):
+        props = sdt.find(qn("w:sdtPr"))
+        if props is None:
+            continue
+        name_el = props.find(qn("w:tag"))
+        if name_el is None:
+            name_el = props.find(qn("w:alias"))
+        if name_el is not None:
+            controls[name_el.get(qn("w:val"))] = sdt
+    return controls
 
-    normal = document.styles["Normal"]
-    normal.font.name = "Calibri"
-    normal.font.size = Pt(10.5)
 
-    # Logo in the page header so it repeats on every page
-    header_par = document.sections[0].header.paragraphs[0]
-    if os.path.exists(LOGO_PATH):
-        header_par.add_run().add_picture(LOGO_PATH, width=Inches(1.4))
+def _make_run(text: str):
+    """A run (<w:r>) holding one line of text."""
+    run = OxmlElement("w:r")
+    text_el = OxmlElement("w:t")
+    text_el.set(qn("xml:space"), "preserve")  # keep leading/trailing spaces
+    text_el.text = text
+    run.append(text_el)
+    return run
+
+
+def _fill_control(sdt, text: str):
+    """Replace a content control's placeholder with real text."""
+    # An untouched control carries a "still showing placeholder" flag;
+    # drop it so Word treats what we insert as real content.
+    props = sdt.find(qn("w:sdtPr"))
+    if props is not None:
+        placeholder = props.find(qn("w:showingPlcHdr"))
+        if placeholder is not None:
+            props.remove(placeholder)
+
+    content = sdt.find(qn("w:sdtContent"))
+    lines = [line.strip() for line in text.split("\n") if line.strip()] or [""]
+
+    # The control's paragraph can be a direct child (block control) or
+    # nested deeper - e.g. when the control wraps a whole table cell the
+    # structure is sdtContent -> w:tc -> w:p, so search at any depth.
+    first_paragraph = content.find(".//" + qn("w:p"))
+    if first_paragraph is not None:
+        # Replace only the paragraphs inside their container (the cell or
+        # the sdtContent itself), one per line. Everything else - like the
+        # cell and its <w:tcPr> formatting - must survive untouched.
+        container = first_paragraph.getparent()
+        formatting = first_paragraph.find(qn("w:pPr"))
+        for paragraph in container.findall(qn("w:p")):
+            container.remove(paragraph)
+        for line in lines:
+            paragraph = OxmlElement("w:p")
+            if formatting is not None:
+                paragraph.append(copy.deepcopy(formatting))
+            paragraph.append(_make_run(line))
+            container.append(paragraph)
     else:
-        run = header_par.add_run("DUMAREY")
-        run.font.bold = True
-        run.font.size = Pt(14)
-        run.font.color.rgb = GREEN
+        # Inline control (sits inside a sentence): a single run, with
+        # soft line breaks (<w:br>) between lines.
+        for child in list(content):
+            content.remove(child)
+        run = OxmlElement("w:r")
+        for i, line in enumerate(lines):
+            if i:
+                run.append(OxmlElement("w:br"))
+            text_el = OxmlElement("w:t")
+            text_el.set(qn("xml:space"), "preserve")
+            text_el.text = line
+            run.append(text_el)
+        content.append(run)
 
-    # Tagline footer on every page
-    footer_par = document.sections[0].footer.paragraphs[0]
-    footer_par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = footer_par.add_run("Dumarey Group — Energineering your future")
-    run.font.size = Pt(8.5)
-    run.font.color.rgb = GRAY
 
-    # Date line under the logo, separated from the body by a green rule
-    subtitle = document.add_paragraph()
-    subtitle.paragraph_format.space_after = Pt(12)
-    run = subtitle.add_run(date.today().strftime("%B %d, %Y"))
-    run.font.size = Pt(10)
-    run.font.color.rgb = GRAY
-    _add_green_rule(subtitle)
+def create_word_document(field_values: dict) -> io.BytesIO:
+    """Open the template and write each value into its named field.
 
-    _add_section(document, "Price", price_text)
-    _add_section(document, "Duration", duration_text)
-    _add_section(document, "Deliverables", deliverable_text)
+    `field_values` maps a content control's Tag (Developer tab ->
+    Properties) to the text that should replace it, e.g.:
+
+        {"customer_name": "Acme", "price": price_text, ...}
+
+    Returns an in-memory buffer so nothing touches disk.
+    """
+    document = Document(TEMPLATE_PATH)
+    controls = _find_content_controls(document)
+
+    for name, value in field_values.items():
+        if name not in controls:
+            raise ValueError(
+                f"No content control tagged '{name}' in the template. "
+                f"Fields found: {sorted(controls)}"
+            )
+        _fill_control(controls[name], value)
 
     buffer = io.BytesIO()
     document.save(buffer)

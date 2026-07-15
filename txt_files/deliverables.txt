@@ -23,10 +23,6 @@
 - **Deliverables must match scope.** Every listed deliverable must trace to quoted scope; nothing delivered that wasn't scoped, nothing scoped that isn't delivered or excluded.
 - **Acceptance triggers must match payment terms.** If deemed acceptance releases a milestone, the payment section must reflect the same trigger.
 
-**Handling unconfirmed values:**
-- Only confirmed deliverables, formats, and turnarounds go on the customer-facing quote.
-- Any value not yet confirmed is marked as a visible gap (e.g., «CONFIRM: report turnaround from delivery») rather than filled with a plausible number. A guessed turnaround here silently breaks both duration and payment.
-
 **Prohibitions:**
 - Do not fabricate deliverables, formats, delivery timings, or revision counts.
 - Do not leave revisions or acceptance uncapped/undefined.

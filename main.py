@@ -39,35 +39,73 @@ class CustomerInfo(BaseModel):
     dur_schedule: str
     location: str
 
-# Maybe change user prompt here to be a variable 
-def build_messages(rubric: str, rubric_label: str, user_prompt: str, customer_info: CustomerInfo) -> list:
-    info = (
-        f"{customer_info.name}, {customer_info.project_type}, {customer_info.approximate_budget}, "
-        f"{customer_info.contract_length}, {customer_info.contract_vehicle}, {customer_info.propulsion_type}, "
-        f"{customer_info.test_scope}, {customer_info.dur_schedule}, {customer_info.location}"
-    )
-    return [
-        {
-            "role": "system",
-            "content": f"Persona: {persona}. "
-                       f"You will take the following customer info: {info}. "
-                       f"Create the section according to the following rubric: "
-                       f"{rubric} = {rubric_label}. Follow standards and instructions closely. Do not hallucinate, make no assumptions. Remove all ### and"
-                       "** before and after words. Use professional wording and tone. Write neatly and consisly."
-
-        },
-        {"role": "user", "content": user_prompt},
-    ]
-
-price_variable_llm = "Developed a price section for the quote"
-duration_variable_llm = "Develop a duration section of the quote. Follow the rubric closely, make no assumptions and do not hallucinate"
-deliverables_variable = "Create a deliverables section of the quote. Follow the rubric closely, make no assumptions and do not hallucinate."
-
 @app.post("/api/quote")
 async def receive_customer_info(customer_info: CustomerInfo):
-    price = llm_call(build_messages(price_rubric, "price rubric", price_variable_llm, customer_info),api_key,)
-    duration = llm_call(build_messages(duration_rubric, "duration rubric", duration_variable_llm, customer_info),api_key,)
-    deliverables = llm_call(build_messages(deliverable_rubric, "deliverable rubric", duration_variable_llm, customer_info),api_key,)
+    # BaseModel -> plain dict, once per request
+    info = customer_info.model_dump()
 
-    buffer = create_word_document(price, duration, deliverables)
-    return download_word_document(buffer, "quote.docx")
+    price_messages = [
+        {
+            "role": "system",
+            "content": f"Persona: {persona}\n"
+                       f"Customer info: {info}\n"
+                       f"Rubric: {price_rubric}\n"
+                       "Follow the rubric closely. Do not hallucinate, make no assumptions. "
+                       "Write in paragraph form, in plain text only: never use symbols or "
+                       "markdown such as **, ##, //, [], or backticks. Avoid bullet points "
+                       "unless a short list is genuinely more concise and professional. "
+                       "Professional wording and tone.",
+        },
+        {"role": "user", "content": "Write the price section of the quote."},
+    ]
+    price = llm_call(price_messages, api_key)
+
+    duration_messages = [
+        {
+            "role": "system",
+            "content": f"Persona: {persona}\n"
+                       f"Customer info: {info}\n"
+                       f"Rubric: {duration_rubric}\n"
+                       "Follow the rubric closely. Do not hallucinate, make no assumptions. "
+                       "Write in paragraph form, in plain text only: never use symbols or "
+                       "markdown such as **, ##, //, [], or backticks. Avoid bullet points "
+                       "unless a short list is genuinely more concise and professional. "
+                       "Professional wording and tone.",
+        },
+        {"role": "user", "content": "Write the duration section of the quote."},
+    ]
+    duration = llm_call(duration_messages, api_key)
+
+    deliverables_messages = [
+        {
+            "role": "system",
+            "content": f"Persona: {persona}\n"
+                       f"Customer info: {info}\n"
+                       f"Rubric: {deliverable_rubric}\n"
+                       "Follow the rubric closely. Do not hallucinate, make no assumptions. "
+                       "Write in paragraph form, in plain text only: never use symbols or "
+                       "markdown such as **, ##, //, [], or backticks. Avoid bullet points "
+                       "unless a short list is genuinely more concise and professional. "
+                       "Professional wording and tone.",
+        },
+        {"role": "user", "content": "Write the deliverables section of the quote."},
+    ]
+    deliverables = llm_call(deliverables_messages, api_key)
+
+    # Keys must match each content control's Tag in the template exactly
+    # (Developer tab -> Properties -> Tag). Delete lines your template
+    # doesn't have a field for.
+    buffer = create_word_document({
+        "customer_name":      customer_info.name,
+        "project_type":       customer_info.project_type,
+        "contract_length":    customer_info.contract_length,
+        "contract_vehicle":   customer_info.contract_vehicle,
+        "propulsion_type":    customer_info.propulsion_type,
+        "test_scope":         customer_info.test_scope,
+        "dur_schedule":       customer_info.dur_schedule,
+        "location":           customer_info.location,
+        "price":              price,
+        "deliverables":       deliverables,
+        "duration":           duration
+    })
+    return download_word_document(buffer, f"{customer_info.name} {customer_info.project_type} Quote.docx")
