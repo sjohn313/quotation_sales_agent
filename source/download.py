@@ -5,10 +5,16 @@ import os
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 
-# Relative to the project root, where uvicorn runs (same as txt_files/ in main.py)
-TEMPLATE_PATH = os.path.join("assets", "Dumarey_Quote_Template.docx")
+def template_choice(choice = str) -> str:
+    if choice == "Quote Template 1":
+        TEMPLATE_PATH = os.path.join("assets", "Dumarey_Quote_Template.docx")
+    if choice == "Quote Template 2":
+        TEMPLATE_PATH = os.path.join("assets", "Template_Test_2.docx")
+    return TEMPLATE_PATH
 
 
 def _find_content_controls(document) -> dict:
@@ -88,7 +94,7 @@ def _fill_control(sdt, text: str):
         content.append(run)
 
 
-def create_word_document(field_values: dict) -> io.BytesIO:
+def create_word_document(field_values: dict, template_path: str) -> io.BytesIO:
     """Open the template and write each value into its named field.
 
     `field_values` maps a content control's Tag (Developer tab ->
@@ -98,7 +104,7 @@ def create_word_document(field_values: dict) -> io.BytesIO:
 
     Returns an in-memory buffer so nothing touches disk.
     """
-    document = Document(TEMPLATE_PATH)
+    document = Document(template_path)
     controls = _find_content_controls(document)
 
     for name, value in field_values.items():

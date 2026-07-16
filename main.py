@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from source.llmcall import llm_call
-from source.download import download_word_document, create_word_document
+from source.download import download_word_document, create_word_document, template_choice
 import os
 
 load_dotenv()
@@ -27,6 +27,7 @@ class CustomerInfo(BaseModel):
     dur_schedule: str
     location: str
     offer_suggestions: bool
+    quote_template: str
 
 
 @app.post("/api/quote")
@@ -109,6 +110,8 @@ async def receive_customer_info(customer_info: CustomerInfo):
     # Keys must match each content control's Tag in the template exactly
     # (Developer tab -> Properties -> Tag). Delete lines your template
     # doesn't have a field for.
+
+    temp_var = template_choice(customer_info.quote_template)
     buffer = create_word_document({
         "customer_name":      customer_info.name,
         "project_type":       customer_info.project_type,
@@ -121,5 +124,5 @@ async def receive_customer_info(customer_info: CustomerInfo):
         "price":              price,
         "deliverables":       deliverables,
         "duration":           duration
-    })
+    }, temp_var)
     return download_word_document(buffer, f"{customer_info.name} {customer_info.project_type} Quote.docx")
