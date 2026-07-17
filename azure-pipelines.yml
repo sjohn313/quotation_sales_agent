@@ -9,17 +9,17 @@ trigger:
 
 variables:
   # --- Service connections (Project Settings > Service connections) ---
-  azureSubscription: 'devops-to-azure-service-connection'      # ARM (service principal) connection
-  acrServiceConnection: 'docker-registry-connection'    # Docker Registry connection for ACR
+  azureSubscription: '<YOUR-ARM-SERVICE-CONNECTION>'      # ARM (service principal) connection
+  acrServiceConnection: '<YOUR-DOCKER-REGISTRY-SERVICE-CONNECTION>'    # Docker Registry connection for ACR
 
   # --- ACR + image ---
-  acrLoginServer: 'qoute.azurecr.io'             # <-- your ACR login server
-  imageRepository: 'sales-quote-agent'                   # image name in ACR
+  acrLoginServer: '<YOUR-ACR-NAME>.azurecr.io'             # <-- your ACR login server
+  imageRepository: '<YOUR-IMAGE-NAME>'                   # image name in ACR
   dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
   tag: '$(Build.BuildId)'                             # immutable, per-build tag
 
   # --- App Service ---
-  appServiceName: 'sales'                    # <-- your Web App name
+  appServiceName: '<YOUR-WEB-APP-NAME>'                    # <-- your Web App name
   vmImageName: 'ubuntu-latest'
 
 stages:
@@ -58,6 +58,6 @@ stages:
             displayName: Deploy to Azure Container Apps
             inputs:
               azureSubscription: $(azureSubscription)
-              containerAppName: 'iamhavingahardday'            # your Container App name
-              resourceGroup: 'policy-agent'
+              containerAppName: '<YOUR-CONTAINER-APP-NAME>'            # your Container App name
+              resourceGroup: '<YOUR-RESOURCE-GROUP>'
               imageToDeploy: '$(acrLoginServer)/$(imageRepository):$(tag)'

@@ -5,9 +5,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 def llm_call(messages: list, api_key: str) -> str:
-    endpoint = "https://policyagnt-deplymnt.openai.azure.com/"
-    model_name = "gpt-5.6-sol"
-    deployment = "gpt-5.6-sol"
+    # Add endpoint for LLM API call and add Model Deployment.
+    # This call is made through Micrsoft Foundry
+    endpoint = "url endpoint or add in .env and import is os.getenv()"
+    model_name = "add model name"
+    deployment = "add model deployment"
 
     api_version = "2024-12-01-preview"
 
